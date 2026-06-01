@@ -1,0 +1,235 @@
+/* Bluetens Web UI - Custom Styles */
+
+html, body {
+  overflow-y: auto;
+  /* Respect notches on standalone PWA on Android/iOS. viewport-fit=cover is set in <meta>. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Prevent iOS text-size adjustment on orientation change */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Intensity control: +/- buttons get big, thumb-friendly targets. */
+.intensity-controls .v-btn {
+  min-height: 56px;
+  min-width: 0;          /* let flex-grow work on narrow viewports */
+  font-size: 1.1rem;
+}
+
+/* On narrow viewports, tighten timeline sections so 5+ sections still fit. */
+@media (max-width: 600px) {
+  .timeline-section {
+    min-width: 48px;
+    padding: 4px 6px;
+  }
+  .shell-output {
+    max-height: 320px;
+  }
+}
+
+/* Break long filenames in the mobile file list instead of overflowing. */
+.text-break {
+  word-break: break-all;
+}
+
+/* BLE Log panel at bottom */
+.ble-log-panel {
+  max-height: 250px;
+  overflow-y: auto;
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ble-log-panel .log-tx {
+  color: #82b1ff;
+}
+
+.ble-log-panel .log-rx {
+  color: #b9f6ca;
+}
+
+/* Timeline section bars */
+.timeline-container {
+  display: flex;
+  gap: 4px;
+  align-items: stretch;
+  min-height: 60px;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.timeline-section {
+  min-width: 60px;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: outline 0.15s;
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.timeline-section.selected {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Shell output area */
+.shell-output {
+  font-family: "Roboto Mono", monospace;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  max-height: 500px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 4px;
+  padding: 12px;
+}
+
+.shell-output .cmd-tx {
+  color: #82b1ff;
+}
+
+.shell-output .cmd-rx {
+  color: #b9f6ca;
+}
+
+/* Intensity bar */
+.intensity-bar {
+  height: 24px;
+  border-radius: 4px;
+}
+
+/* Thumbless fill slider (IntensitySlider view). Tap/drag the whole bar to
+   set intensity; fill grows from the bottom. Single big tap target for
+   mobile — no thumb to miss. */
+.fill-slider {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 60vh;
+  min-height: 320px;
+  max-height: 600px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fill-slider__fill {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, #ff6f00 0%, #ffa726 60%, #ffd54f 100%);
+  transition: height 80ms ease-out;
+  will-change: height;
+}
+
+.fill-slider__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  color: #fff;
+}
+
+.fill-slider__value {
+  font-size: 6rem;
+  font-weight: 300;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.fill-slider__max {
+  font-size: 0.9rem;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+@media (max-width: 600px) {
+  .fill-slider {
+    height: 65vh;
+  }
+  .fill-slider__value {
+    font-size: 5rem;
+  }
+}
+
+/* Oscillation mode: dim the fill so the bracketed low/high range and the
+   live device intensity inside it stay distinguishable. */
+.fill-slider--osc .fill-slider__fill {
+  opacity: 0.55;
+}
+
+/* Horizontal setpoint handle spanning the bar. Value label on the right.
+   Pointer events are handled on the track itself (nearest-handle picking),
+   so the handle DOM is pointer-events: none. */
+.fill-slider__handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+}
+.fill-slider__handle::before {
+  /* Grip dot at the left edge so the handle reads as "grabbable". */
+  content: "";
+  position: absolute;
+  left: 8px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.8);
+}
+.fill-slider__handle--low {
+  background: rgba(255, 213, 79, 0.95);
+}
+.fill-slider__handle--low::before {
+  background: #ffd54f;
+}
+.fill-slider__handle--high {
+  background: rgba(255, 111, 0, 0.95);
+}
+.fill-slider__handle--high::before {
+  background: #ff6f00;
+}
+.fill-slider__handle-label {
+  background: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  margin-right: 8px;
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  /* Lift the label chip above the 2px line so it reads as an annotation. */
+  transform: translateY(-50%);
+}
+
+/* Notification log */
+.notification-log {
+  max-height: 200px;
+  overflow-y: auto;
+  font-size: 0.85rem;
+}
