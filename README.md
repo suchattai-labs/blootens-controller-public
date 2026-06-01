@@ -32,4 +32,10 @@ Vue 3 + Vuetify 3 (from CDN), the Web Bluetooth API, and a small service worker 
 
 ## Disclaimer
 
-Independent, unofficial project — not affiliated with or endorsed by Bluetens. It controls an electrical-stimulation device; use at your own risk and follow the manufacturer's safety guidance.
+Independent, unofficial project — not affiliated with or endorsed by Bluetens. It controls an electrical-stimulation device; use at your own risk and follow the manufacturer's safety guidance. The app shows a full disclaimer that must be accepted before first use.
+
+## License
+
+This project is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](LICENSE). © 2026 suchattai-labs.
+
+Note: the AGPL is a network-copyleft license. If you run a modified version of this app and let others interact with it over a network, you must offer them the corresponding source code.
