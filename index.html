@@ -22,8 +22,108 @@
   <link href="https://cdn.jsdelivr.net/npm/vuetify@3/dist/vuetify.min.css" rel="stylesheet" />
   <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7/css/materialdesignicons.min.css" rel="stylesheet" />
   <link href="css/app.css" rel="stylesheet" />
+
+  <!-- Public-build safety/liability disclaimer gate (shown until accepted; bump sw.js CACHE_VERSION on change) -->
+  <style>
+    #disclaimer-gate {
+      position: fixed; inset: 0; z-index: 100000;
+      display: flex; align-items: center; justify-content: center;
+      padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
+      background: #0d0d0d; color: #e0e0e0; overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      font-family: Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    #disclaimer-gate[hidden] { display: none; }
+    .dg-card {
+      width: 100%; max-width: 640px; margin: auto;
+      background: #1a1a1a; border: 1px solid #2a2a2a; border-top: 4px solid #ff6f00;
+      border-radius: 10px; padding: 26px 26px 22px; box-shadow: 0 12px 48px rgba(0,0,0,.6);
+    }
+    .dg-icon { font-size: 38px; line-height: 1; }
+    .dg-title { font-size: 1.45rem; font-weight: 700; margin: 8px 0 2px; color: #ffb74d; }
+    .dg-sub { color: #9e9e9e; font-size: .9rem; margin-bottom: 14px; }
+    .dg-card h3 { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; color: #ff8f00; margin: 18px 0 6px; }
+    .dg-card p { font-size: .95rem; line-height: 1.5; margin: 8px 0; }
+    .dg-card ul { padding-left: 20px; margin: 6px 0; }
+    .dg-card li { font-size: .95rem; line-height: 1.5; margin-bottom: 6px; }
+    .dg-card strong { color: #fff; }
+    .dg-ack {
+      display: flex; align-items: flex-start; gap: 10px; margin: 20px 0 16px;
+      padding: 12px 14px; background: #222; border-radius: 8px; cursor: pointer; user-select: none;
+    }
+    .dg-ack input { margin-top: 2px; width: 18px; height: 18px; accent-color: #ff6f00; flex: none; }
+    .dg-actions { display: flex; justify-content: flex-end; }
+    #disclaimer-agree {
+      background: #ff6f00; color: #000; font-weight: 700; border: none; border-radius: 8px;
+      padding: 12px 22px; font-size: 1rem; cursor: pointer;
+    }
+    #disclaimer-agree:disabled { background: #5a3a18; color: #8a8a8a; cursor: not-allowed; }
+    .dg-foot { margin-top: 18px; font-size: .8rem; color: #777; text-align: center; }
+    .dg-foot a { color: #ff8f00; }
+  </style>
 </head>
 <body>
+  <!-- Full-page disclaimer gate: blocks the app until the user accepts. Public build only. -->
+  <div id="disclaimer-gate" role="dialog" aria-modal="true" aria-labelledby="dg-title">
+    <div class="dg-card">
+      <div class="dg-icon">⚠️</div>
+      <div class="dg-title" id="dg-title">Disclaimer &amp; Safety Notice</div>
+      <div class="dg-sub">Please read this before using Bluetens Control.</div>
+
+      <p><strong>Independent &amp; unofficial.</strong> This is a hobbyist project. It is not affiliated with, authorized by, or endorsed by Bluetens or its manufacturer.</p>
+
+      <p>This software is provided <strong>“AS IS”, without warranty of any kind</strong>, express or implied. You use it entirely <strong>at your own risk</strong>. To the fullest extent permitted by law, the authors accept <strong>no liability</strong> for any injury, damage, or loss arising from its use.</p>
+
+      <h3>Not a medical device</h3>
+      <p>This software is <strong>not intended for medical, diagnostic, or therapeutic use</strong>. It is not a medical device and must not be used to diagnose, treat, cure, or prevent any condition.</p>
+
+      <h3>Electrical stimulation can be dangerous</h3>
+      <ul>
+        <li>Misuse can cause <strong>burns, pain, or muscle/nerve injury</strong>, among other harm.</li>
+        <li><strong>Do not use</strong> if you have a <strong>pacemaker or other implanted/electronic medical device</strong>, a heart condition or arrhythmia, epilepsy or a seizure disorder, or if you are pregnant.</li>
+        <li>Never place electrodes across the chest/heart, or on the head, neck, throat, near the eyes, over the carotid sinus, or on broken, irritated, or numb skin.</li>
+        <li>Always follow the <strong>device manufacturer's instructions and safety warnings</strong>. If in doubt, consult a qualified medical professional first.</li>
+        <li>Stop and disconnect immediately if you feel unwell, dizzy, or notice any unexpected sensation.</li>
+      </ul>
+
+      <p>By continuing you confirm that you have read and understood this notice, that you accept full responsibility for your use of this software and any connected device, and that you are of legal age in your jurisdiction.</p>
+
+      <label class="dg-ack" for="disclaimer-check">
+        <input type="checkbox" id="disclaimer-check" />
+        <span>I have read, understood, and accept this disclaimer, and I use this software entirely at my own risk.</span>
+      </label>
+
+      <div class="dg-actions">
+        <button id="disclaimer-agree" type="button" disabled>I Agree — Continue</button>
+      </div>
+
+      <div class="dg-foot">
+        Open source under
+        <a href="https://github.com/suchattai-labs/blootens-controller-public/blob/main/LICENSE" target="_blank" rel="noopener">AGPL-3.0</a>
+        ·
+        <a href="https://github.com/suchattai-labs/blootens-controller-public" target="_blank" rel="noopener">Source code</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Disclaimer gate: hide instantly for returning visitors who already accepted;
+    // otherwise require the checkbox before enabling "I Agree". Independent of Vue.
+    (function () {
+      var KEY = "blootens.disclaimerAcceptedV1";
+      var gate = document.getElementById("disclaimer-gate");
+      if (!gate) return;
+      try { if (localStorage.getItem(KEY) === "1") { gate.hidden = true; return; } } catch (e) {}
+      var check = document.getElementById("disclaimer-check");
+      var agree = document.getElementById("disclaimer-agree");
+      check.addEventListener("change", function () { agree.disabled = !check.checked; });
+      agree.addEventListener("click", function () {
+        try { localStorage.setItem(KEY, "1"); } catch (e) {}
+        gate.hidden = true;
+      });
+    })();
+  </script>
+
   <div id="app">
     <v-app theme="dark">
       <!-- Navigation drawer: permanent on desktop, swipe-in on mobile.

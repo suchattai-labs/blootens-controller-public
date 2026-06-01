@@ -6,7 +6,7 @@
  * for everything else (CDN Vuetify/Vue/MDI fonts). On activation, stale caches
  * are purged. Bump CACHE_VERSION whenever shell assets change.
  */
-const CACHE_VERSION = "v2";
+const CACHE_VERSION = "v3";
 const CACHE_NAME = `blootens-${CACHE_VERSION}`;
 
 const SHELL_ASSETS = [
